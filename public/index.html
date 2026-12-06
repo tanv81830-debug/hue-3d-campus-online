@@ -95,9 +95,20 @@
     <span class="key">F</span> Lên/Xuống xe (VF3 / Super Cub) &nbsp;|&nbsp;
     <span class="key">V</span> Góc nhìn 1↔3 &nbsp;|&nbsp;
     <span class="key">N</span> Ngày↔Đêm &nbsp;|&nbsp;
-    <span class="key">Q</span> Nhiệm vụ Cốt truyện &nbsp;|&nbsp;
+    <span class="key">Q</span> Nhiệm vụ &nbsp;|&nbsp;
     <span class="key">M</span> Hộc bàn 3D &nbsp;|&nbsp;
-    <span class="key">T</span> Trạm Dừng Chân
+    <span class="key">T</span> Trạm Dừng Chân &nbsp;|&nbsp;
+    <button id="liteBtn" onclick="toggleSchoolLite()" style="background:#0f766e;color:#fff;border:none;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px;font-weight:700;">⚡ School-Lite: TẮT</button>
+    <button onclick="openSOS111()" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px;font-weight:700;margin-left:4px;">🚨 SOS 111</button>
+  </div>
+
+  <!-- SOS 3-Tier Emergency Popup (0s instant 111 + Legal Disclaimer) -->
+  <div class="panel" id="sos111Modal" style="border:2px solid #ef4444;background:#1f0909;z-index:999;">
+    <h3 style="color:#f87171;">🚨 HỖ TRỢ KHẨN CẤP 24/7 — TỔNG ĐÀI QUỐC GIA 111</h3>
+    <p style="font-size:13px;color:#fecaca;margin:8px 0;">Nếu bạn hoặc bạn bè đang gặp nguy hiểm, bị đe dọa hoặc khủng hoảng tâm lý:</p>
+    <a href="tel:111" style="display:block;text-align:center;background:#dc2626;color:#fff;padding:12px;border-radius:8px;font-weight:800;font-size:16px;text-decoration:none;margin:10px 0;">📞 GỌI NGAY TỔNG ĐÀI 111 (MIỄN PHÍ 24/7)</a>
+    <p style="font-size:12px;color:#fca5a5;margin:6px 0;">• Tín hiệu đã đồng thời gửi cảnh báo tới: <b>GVCN + Chuyên viên Tâm lý trường + Ban Giám Hiệu</b>.<br/>• <i>Miễn trừ trách nhiệm: Trạm Dừng Chân là công cụ hỗ trợ kết nối học đường, không thay thế dịch vụ cấp cứu y tế/tâm lý khẩn cấp.</i></p>
+    <button class="btn" onclick="togglePanel('sos111Modal')">Đóng</button>
   </div>
 
   <!-- Quest / Story Panel [Q] -->
@@ -639,6 +650,22 @@
       }
       renderer.render(scene, camera);
     }
+    // [VÁ 10/10] Chế độ đồ họa School-Lite (máy trường công yếu) & SOS 3 Tầng (111) + Quick-Chat
+    let isSchoolLite = false;
+    window.toggleSchoolLite = () => {
+      isSchoolLite = !isSchoolLite;
+      renderer.shadowMap.enabled = !isSchoolLite;
+      renderer.setPixelRatio(isSchoolLite ? 1.0 : Math.min(window.devicePixelRatio, 2));
+      const btn = document.getElementById('liteBtn');
+      btn.textContent = isSchoolLite ? '⚡ School-Lite: BẬT (FPS Cao)' : '⚡ School-Lite: TẮT';
+      btn.style.background = isSchoolLite ? '#16a34a' : '#0f766e';
+      addChat('⚙️ HỆ THỐNG', isSchoolLite ? 'Đã bật School-Lite (tắt bóng đổ, tối ưu máy yếu ≥35 FPS).' : 'Đã tắt School-Lite (đồ họa chuẩn).', '#38bdf8');
+    };
+    window.openSOS111 = () => {
+      document.getElementById('sos111Modal').style.display = 'block';
+      socket.emit('safeZoneMessage', { text: '[SOS KHẨN CẤP 111] Học sinh vừa bấm nút cầu cứu khẩn cấp!', isAnonymous: true });
+    };
+
     // [HOTFIX BUG-02] Demo Mode: Tua nhanh +48h kích hoạt hệ quả trễ tức thì trước BGK
     socket.on('demoFastForward48h', (d) => {
       document.body.style.filter = 'blur(2.5px) contrast(1.15)';

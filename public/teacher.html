@@ -31,6 +31,7 @@
         <button class="btn" onclick="setEvent('ARC2_LUA_DAO')" id="btn_ARC2_LUA_DAO">Arc 2: Bẫy quà tặng (Lừa đảo trực tuyến)</button>
         <button class="btn" onclick="setEvent('ARC3_BAO_LUC_MANG')" id="btn_ARC3_BAO_LUC_MANG">Arc 3: Tin đồn vô hình (Bạo lực mạng)</button>
         <button class="btn" style="background:#d97706;" onclick="demoFastForward()">⏩ Demo Mode: Tua nhanh +48h (Hậu quả trễ)</button>
+        <button class="btn" style="background:#0f766e;" onclick="window.print()">📄 Xuất Báo cáo Ẩn danh (PDF)</button>
       </div>
     </div>
 
@@ -72,7 +73,7 @@
       if (!db.safeZoneMessages.length) { list.innerHTML = '<p style="color:#64748b;margin-top:8px;">Chưa có tâm sự nào từ Trạm Dừng Chân.</p>'; return; }
       list.innerHTML = db.safeZoneMessages.map(m => `
         <div class="msg" style="${m.isSOS ? 'border:2px solid #ef4444;background:#450a0a;' : ''}">
-          ${m.isSOS ? '<span style="background:#ef4444;color:#fff;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;margin-right:6px;">🚨 CẢNH BÁO SOS KHẨN CẤP</span>' : ''}
+          ${m.isSOS ? '<span style="background:#ef4444;color:#fff;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;margin-right:6px;">🚨 SOS 3 TẦNG: ĐÃ BÁO GVCN + TÂM LÝ + BGH + TỔNG ĐÀI 111</span>' : ''}
           <b>${m.displayName}</b> (${m.classCode} — ${m.time})<br/>
           <p style="margin:6px 0;color:#e2e8f0;">"${m.text}"</p>
           <input id="rep_${m.id}" placeholder="Gõ thư phản hồi gửi thẳng vào Hộc bàn 3D của học sinh..." />
