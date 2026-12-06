@@ -107,7 +107,8 @@
     <span class="key">Q</span> Nhiệm vụ |
     <span class="key">M</span> Hộc bàn |
     <span class="key">T</span> Trạm Dừng Chân |
-    <button id="liteBtn" onclick="toggleSchoolLite()" style="background:#0f766e;color:#fff;border:none;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px;font-weight:700;">⚡ School-Lite: TẮT</button>
+    <button onclick="cycleVF3Color()" style="background:#7c3aed;color:#fff;border:none;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px;font-weight:700;">🎨 Độ màu VF3</button>
+    <button id="liteBtn" onclick="toggleSchoolLite()" style="background:#0f766e;color:#fff;border:none;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px;font-weight:700;margin-left:3px;">⚡ School-Lite: TẮT</button>
     <button onclick="openSOS111()" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px;font-weight:700;margin-left:4px;">🚨 SOS 111</button>
   </div>
 
@@ -727,6 +728,33 @@
     window.sendQuickChat = (txt) => {
       if (txt) socket.emit('chat', txt);
     };
+    // [TURNAROUND v1.0.6] Độ màu xe VinFast VF3 (4 màu Gen Z) + Photo Mode [H] ẩn HUD chụp ảnh Check-in Huế
+    const vf3Colors = [
+      { name: 'Vàng Năng Động', hex: 0xfacc15 },
+      { name: 'Xanh Mint Gen Z', hex: 0x2dd4bf },
+      { name: 'Tím Mộng Mơ Huế', hex: 0x9333ea },
+      { name: 'Đỏ Thể Thao', hex: 0xdc2626 }
+    ];
+    let vf3ColorIdx = 0;
+    window.cycleVF3Color = () => {
+      vf3ColorIdx = (vf3ColorIdx + 1) % vf3Colors.length;
+      const c = vf3Colors[vf3ColorIdx];
+      vehicles[0].group.traverse(o => {
+        if (o.isMesh && o.material && o.material.color && !o.name.toLowerCase().includes('glass') && !o.name.toLowerCase().includes('wheel')) {
+          o.material = o.material.clone();
+          o.material.color.setHex(c.hex);
+        }
+      });
+      addChat('🎨 ĐỘ XE VF3', `Đã đổi sơn VinFast VF3 sang màu ${c.name}!`, '#c084fc');
+    };
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'KeyH' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        ['hud','eventBanner','chatBox','controlsBar'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.style.opacity = el.style.opacity === '0' ? '1' : '0';
+        });
+      }
+    });
 
     // [HOTFIX BUG-02] Demo Mode: Tua nhanh +48h kích hoạt hệ quả trễ tức thì trước BGK
     socket.on('demoFastForward48h', (d) => {

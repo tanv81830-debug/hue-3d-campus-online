@@ -51,6 +51,7 @@ function saveDB() {
 }
 
 // REST API for Teacher Web Dashboard (decrypts SafeZone only for authorized Teacher Dashboard!)
+app.get('/api/health', (req, res) => res.json({ status: 'OK', online: Object.keys(db.students).length, time: new Date().toISOString() }));
 app.get('/api/dashboard', (req, res) => {
   const decryptedSafe = (db.safeZoneMessages || []).map(m => ({ ...m, text: decryptText(m.text) }));
   res.json({ ...db, safeZoneMessages: decryptedSafe });
