@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Ho so hoc sinh: chi chinh chu doc/ghi, chan tu sua so du Xu gian lan
+    match /students/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if request.auth != null && request.auth.uid == uid
+                   && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['coins', 'reputation']));
+    }
+    // Tram Dung Chan (SafeZone): hoc sinh chi duoc tao thu (gioi han < 1000 ky tu), chi Giao vien moi duoc doc
+    match /safezone_messages/{msgId} {
+      allow create: if request.auth != null
+                    && request.resource.data.content.size() <= 1000;
+      allow read, update: if request.auth != null
+                          && request.auth.token.role == 'teacher';
+      allow delete: if false;
+    }
+  }
+}

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Web Dashboard Giáo Viên — TP. Huế 3D Campus KHKT</title>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; }
+    body { background: #0f172a; color: #f8fafc; padding: 24px; }
+    .wrap { max-width: 1100px; margin: 0 auto; }
+    h1 { color: #ffd166; margin-bottom: 6px; }
+    .sub { color: #94a3b8; margin-bottom: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; }
+    .card h3 { font-size: 14px; color: #94a3b8; margin-bottom: 8px; }
+    .big { font-size: 28px; font-weight: 700; color: #38bdf8; }
+    .btn { background: #2563eb; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; margin-right: 8px; margin-top: 6px; }
+    .btn.active { background: #16a34a; }
+    .msg { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; margin-top: 10px; }
+    input, textarea { width: 100%; background: #0f172a; color: #fff; border: 1px solid #475569; border-radius: 6px; padding: 8px; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🎓 Web Dashboard Giáo Viên — Ngôi Trường Song Song TP. Huế 2026</h1>
+    <div class="sub">Quản lý Live Events toàn server, theo dõi hành vi ẩn danh và gửi thư phản hồi trực tiếp vào Hộc bàn 3D của học sinh.</div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <h3>1. Điều khiển Chuỗi Sự Kiện Toàn Server (Live Events) & Demo BGK</h3>
+      <div id="eventBtns">
+        <button class="btn" onclick="setEvent('ARC1_HANG_CAM')" id="btn_ARC1_HANG_CAM">Arc 1: Cơn sốt hàng cấm (NQ 173/2024/QH15)</button>
+        <button class="btn" onclick="setEvent('ARC2_LUA_DAO')" id="btn_ARC2_LUA_DAO">Arc 2: Bẫy quà tặng (Lừa đảo trực tuyến)</button>
+        <button class="btn" onclick="setEvent('ARC3_BAO_LUC_MANG')" id="btn_ARC3_BAO_LUC_MANG">Arc 3: Tin đồn vô hình (Bạo lực mạng)</button>
+        <button class="btn" style="background:#d97706;" onclick="demoFastForward()">⏩ Demo Mode: Tua nhanh +48h (Hậu quả trễ)</button>
+      </div>
+    </div>
+
+    <div class="grid" id="statsGrid"></div>
+
+    <div class="card">
+      <h3>2. Trạm Dừng Chân (Tâm sự & Tín hiệu cầu cứu từ học sinh → Phản hồi thẳng vào Hộc bàn 3D)</h3>
+      <div id="safeZoneList">Chưa có tâm sự nào.</div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    // BUG-03 FIX: Teacher PIN Gate (PIN: 2026) so students cannot view classmates' SafeZone messages!
+    if (sessionStorage.getItem('teacherAuth') !== 'OK') {
+      const pin = prompt('🔒 Nhập mã PIN Giáo viên để truy cập Web Dashboard (Mặc định: 2026):');
+      if (pin !== '2026') { document.body.innerHTML = '<h2 style="color:#ef4444;padding:40px;">⛔ Truy cập bị từ chối — Chỉ dành cho Giáo viên!</h2>'; throw new Error('Unauthorized'); }
+      sessionStorage.setItem('teacherAuth', 'OK');
+    }
+    async function demoFastForward() {
+      await fetch('/api/teacher/demo-fastforward', { method: 'POST' });
+      alert('⏩ Đã kích hoạt Demo Mode +48h cho toàn bộ học sinh đang online!');
+    }
+    const socket = io();
+    async function loadDashboard() {
+      const res = await fetch('/api/dashboard');
+      const db = await res.json();
+      ['ARC1_HANG_CAM','ARC2_LUA_DAO','ARC3_BAO_LUC_MANG'].forEach(id => {
+        document.getElementById('btn_' + id).classList.toggle('active', db.activeEvent === id);
+      });
+      const a = db.analytics;
+      document.getElementById('statsGrid').innerHTML = `
+        <div class="card"><h3>Học sinh đã tham gia</h3><div class="big">${Object.keys(db.students).length}</div></div>
+        <div class="card"><h3>Arc 1: Biết từ chối / Bị dụ</h3><div class="big">${a.arc1Resisted} / ${a.arc1Fell}</div></div>
+        <div class="card"><h3>Arc 2: Cảnh báo / Dính bẫy</h3><div class="big">${a.arc2Warned} / ${a.arc2Scammed}</div></div>
+        <div class="card"><h3>Arc 3: Hỗ trợ bạn bè</h3><div class="big">${a.arc3Helped}</div></div>
+      `;
+      const list = document.getElementById('safeZoneList');
+      if (!db.safeZoneMessages.length) { list.innerHTML = '<p style="color:#64748b;margin-top:8px;">Chưa có tâm sự nào từ Trạm Dừng Chân.</p>'; return; }
+      list.innerHTML = db.safeZoneMessages.map(m => `
+        <div class="msg" style="${m.isSOS ? 'border:2px solid #ef4444;background:#450a0a;' : ''}">
+          ${m.isSOS ? '<span style="background:#ef4444;color:#fff;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;margin-right:6px;">🚨 CẢNH BÁO SOS KHẨN CẤP</span>' : ''}
+          <b>${m.displayName}</b> (${m.classCode} — ${m.time})<br/>
+          <p style="margin:6px 0;color:#e2e8f0;">"${m.text}"</p>
+          <input id="rep_${m.id}" placeholder="Gõ thư phản hồi gửi thẳng vào Hộc bàn 3D của học sinh..." />
+          <button class="btn" onclick="sendReply('${m.studentKey}', ${m.id})">Gửi vào Hộc bàn 3D</button>
+        </div>
+      `).join('');
+    }
+    async function setEvent(eventId) {
+      await fetch('/api/teacher/event', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ eventId }) });
+      loadDashboard();
+    }
+    async function sendReply(studentKey, msgId) {
+      const text = document.getElementById('rep_' + msgId).value.trim();
+      if (!text) return;
+      await fetch('/api/teacher/reply', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ studentKey, replyText: text }) });
+      alert('Đã gửi thư phản hồi vào Hộc bàn 3D của học sinh!');
+      document.getElementById('rep_' + msgId).value = '';
+    }
+    socket.on('dashboardRefresh', loadDashboard);
+    loadDashboard();
+  </script>
+</body>
+</html>

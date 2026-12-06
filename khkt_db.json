@@ -1,0 +1,29 @@
+{
+  "activeEvent": "ARC1_HANG_CAM",
+  "students": {
+    "11A3-2026_Minh Anh": {
+      "name": "Minh Anh",
+      "classCode": "11A3-2026",
+      "coins": 150,
+      "reputation": 20,
+      "stamina": 100,
+      "questsDone": [],
+      "mailbox": [
+        {
+          "id": 1,
+          "from": "Cô Hương (GVCN 11A3-2026)",
+          "text": "Chào mừng con đến với Ngôi trường Song Song TP. Huế 2026! Hãy mở Bảng nhiệm vụ để khám phá trường & thành phố nhé.",
+          "time": "Hôm nay"
+        }
+      ]
+    }
+  },
+  "safeZoneMessages": [],
+  "analytics": {
+    "arc1Resisted": 0,
+    "arc1Fell": 0,
+    "arc2Warned": 0,
+    "arc2Scammed": 0,
+    "arc3Helped": 0
+  }
+}

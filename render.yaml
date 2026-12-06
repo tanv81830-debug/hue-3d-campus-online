@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: hue-3d-campus-online
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TEACHER_PIN
+        value: "2026"

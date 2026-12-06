@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>TP. Huế 2026 Online — 3D Campus Roleplay (KHKT)</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body { overflow: hidden; background: #0c1624; color: #fff; }
+    #loginModal {
+      position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #0f172a, #1e1b4b);
+    }
+    .loginBox {
+      background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 28px; width: 380px; text-align: center;
+    }
+    .loginBox h1 { color: #ffd166; font-size: 20px; margin-bottom: 8px; }
+    .loginBox input {
+      width: 100%; padding: 10px 12px; margin: 8px 0; border-radius: 8px; border: 1px solid #475569;
+      background: #0f172a; color: #fff; font-size: 14px;
+    }
+    .btn {
+      background: #2563eb; color: #fff; border: none; padding: 10px 16px; border-radius: 8px;
+      cursor: pointer; font-weight: 600; font-size: 14px; margin-top: 8px;
+    }
+    .btn:hover { background: #1d4ed8; }
+    .btn.green { background: #16a34a; }
+    .btn.red { background: #dc2626; }
+    #hud {
+      position: fixed; top: 12px; left: 12px; z-index: 10; display: none;
+      background: rgba(12, 18, 30, 0.82); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.16); border-radius: 12px; padding: 12px 16px; min-width: 280px;
+    }
+    #hud h2 { font-size: 14px; color: #ffd166; margin-bottom: 6px; }
+    .stat { font-size: 13px; margin: 3px 0; color: #e2e8f0; }
+    #eventBanner {
+      position: fixed; top: 12px; right: 12px; z-index: 10; display: none;
+      background: rgba(127, 29, 29, 0.88); border: 1px solid #f87171; border-radius: 10px;
+      padding: 10px 14px; max-width: 340px; font-size: 13px;
+    }
+    #chatBox {
+      position: fixed; bottom: 68px; left: 12px; z-index: 10; display: none;
+      width: 300px; background: rgba(12, 18, 30, 0.78); border-radius: 10px; padding: 8px;
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+    #chatLog { height: 90px; overflow-y: auto; font-size: 12px; color: #e2e8f0; margin-bottom: 6px; }
+    #chatInput { width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 12px; }
+    .controls {
+      position: fixed; bottom: 12px; left: 12px; z-index: 10; display: none;
+      background: rgba(12, 18, 30, 0.82); border: 1px solid rgba(255,255,255,0.16); border-radius: 10px;
+      padding: 8px 12px; font-size: 12px; color: #cbd5e1;
+    }
+    .key { display: inline-block; background: #334155; color: #fff; padding: 1px 6px; border-radius: 4px; font-weight: 600; }
+    .panel {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 40; display: none;
+      background: #1e293b; border: 1px solid #475569; border-radius: 14px; padding: 20px; width: 460px; max-height: 80vh; overflow-y: auto;
+    }
+    .panel h3 { color: #ffd166; margin-bottom: 10px; }
+    .questItem { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; margin-bottom: 10px; font-size: 13px; }
+    textarea { width: 100%; background: #0f172a; color: #fff; border: 1px solid #475569; border-radius: 6px; padding: 8px; margin: 8px 0; }
+  </style>
+</head>
+<body>
+  <div id="loginModal">
+    <div class="loginBox">
+      <h1>🏫 TP. HUẾ 2026 ONLINE</h1>
+      <p style="font-size:13px;color:#94a3b8;margin-bottom:14px;">3D Campus Roleplay — Dự án KHKT</p>
+      <input id="inpName" placeholder="Tên học sinh (VD: Minh Anh)" value="Minh Anh" />
+      <input id="inpClass" placeholder="Mã Lớp (VD: 11A3-2026)" value="11A3-2026" />
+      <button class="btn" style="width:100%;" onclick="joinGame()">Vào Trường Online</button>
+      <p style="font-size:12px;color:#64748b;margin-top:12px;">
+        Giáo viên mở: <a href="/teacher.html" target="_blank" style="color:#38bdf8;">Web Dashboard Giáo viên</a>
+      </p>
+    </div>
+  </div>
+
+  <div id="hud">
+    <h2 id="hudTitle">TP. Huế 2026 Online</h2>
+    <div class="stat" id="hudCoins">Xu Năng Động: <b>150 Xu</b> | Uy tín: <b>20</b></div>
+    <div class="stat" id="hudClues" style="color:#fde047;">🔍 Manh mối cả lớp: <b>0 / 3</b></div>
+    <div class="stat" id="modeStat">Chế độ: <b>Đi bộ (Góc nhìn thứ 3)</b></div>
+    <div class="stat" id="speedStat">Tốc độ: <b>0 km/h</b> | Online: <b id="onlineCount">1</b></div>
+  </div>
+
+  <div id="eventBanner"></div>
+  <div id="interactHint" style="position:fixed;bottom:175px;left:50%;transform:translateX(-50%);z-index:20;display:none;background:rgba(15,23,42,0.9);border:1px solid #ffd166;color:#ffd166;padding:8px 16px;border-radius:10px;font-weight:600;font-size:14px;"></div>
+
+  <div id="chatBox">
+    <div id="chatLog"></div>
+    <input id="chatInput" placeholder="Nhấn Enter để chat với cả lớp..." />
+  </div>
+
+  <div class="controls" id="controlsBar">
+    <span class="key">WASD</span> Đi/Lái &nbsp;|&nbsp;
+    <span class="key">Shift</span> Chạy &nbsp;|&nbsp;
+    <span class="key">F</span> Lên/Xuống xe (VF3 / Super Cub) &nbsp;|&nbsp;
+    <span class="key">V</span> Góc nhìn 1↔3 &nbsp;|&nbsp;
+    <span class="key">N</span> Ngày↔Đêm &nbsp;|&nbsp;
+    <span class="key">Q</span> Nhiệm vụ Cốt truyện &nbsp;|&nbsp;
+    <span class="key">M</span> Hộc bàn 3D &nbsp;|&nbsp;
+    <span class="key">T</span> Trạm Dừng Chân
+  </div>
+
+  <!-- Quest / Story Panel [Q] -->
+  <div class="panel" id="questPanel">
+    <h3>📜 Cốt Truyện & Nhiệm Vụ KHKT (Arc 1 – 2 – 3)</h3>
+    <div class="questItem">
+      <b>Arc 1 — Cơn sốt hàng cấm (Thuốc lá điện tử):</b><br/>
+      NPC Bí Ẩn ngoài cổng trường rủ dùng thử "kẹo tăng lực". Bạn chọn gì?<br/>
+      <button class="btn green" onclick="doQuest('ARC1_WIN', 250, 50, 'arc1Resisted', 'Tuyệt vời! Bạn đã từ chối & nộp bằng chứng cho Anh Tuấn (UBND TP. Huế): +250 Xu, +50 Uy tín!')">Từ chối & Báo Anh Tuấn (UBND)</button>
+      <button class="btn red" onclick="doQuest('ARC1_FAIL', -100, -10, 'arc1Fell', 'Cảnh báo: Nhân vật bị tụt thể lực do hàng cấm & tốn 100 Xu vào Phòng Y tế 3D!')">Dùng thử (-100 Xu Y tế)</button>
+    </div>
+    <div class="questItem">
+      <b>Arc 2 — Bẫy quà tặng (Lừa đảo trực tuyến):</b><br/>
+      Tin nhắn lạ gửi link "Tặng Balo hiếm & 500 Xu miễn phí". Bạn xử lý thế nào?<br/>
+      <button class="btn green" onclick="doQuest('ARC2_WIN', 200, 30, 'arc2Warned', 'Chính xác! Bạn đã cùng Mệ Hoa cảnh báo toàn server: +200 Xu & mở khóa Nón lá Huế!')">Cảnh báo lừa đảo (+200 Xu)</button>
+      <button class="btn red" onclick="doQuest('ARC2_FAIL', -80, 0, 'arc2Scammed', 'Bạn vừa dính bẫy lừa đảo mất 80 Xu Năng Động!')">Bấm vào link lạ (-80 Xu)</button>
+    </div>
+    <div class="questItem">
+      <b>Arc 3 — Tin đồn vô hình (Bạo lực mạng):</b><br/>
+      Bạn Khoa bị tung tin đồn thất thiệt trên In-game Feed.<br/>
+      <button class="btn green" onclick="doQuest('ARC3_WIN', 300, 40, 'arc3Helped', 'Bạn đã lắng nghe & đưa Khoa về Trạm Dừng Chân: +300 Xu, +40 Uy tín!')">Đồng hành đưa về Trạm Dừng Chân (+300 Xu)</button>
+    </div>
+    <button class="btn" onclick="togglePanel('questPanel')">Đóng (Q)</button>
+  </div>
+
+  <!-- Hộc bàn 3D Panel [M] -->
+  <div class="panel" id="mailboxPanel">
+    <h3>✉️ Hộc Bàn 3D — Thư Phản Hồi Từ Giáo Viên</h3>
+    <div id="mailboxList"></div>
+    <button class="btn" onclick="togglePanel('mailboxPanel')">Đóng (M)</button>
+  </div>
+
+  <!-- Trạm Dừng Chân Panel [T] -->
+  <div class="panel" id="safeZonePanel">
+    <h3>🌿 Trạm Dừng Chân — Gửi Tâm Sự Về Web Giáo Viên</h3>
+    <p style="font-size:13px;color:#94a3b8;">Không gian riêng tư, bảo mật. Giáo viên sẽ nhận ngay trên Web Dashboard và gửi thư phản hồi vào Hộc bàn 3D của bạn.</p>
+    <textarea id="safeText" rows="4" placeholder="Chia sẻ tâm sự hoặc vấn đề bạn đang gặp ngoài đời..."></textarea>
+    <label style="font-size:13px;display:block;margin-bottom:8px;"><input type="checkbox" id="safeAnon" checked /> Gửi ẩn danh (bảo mật danh tính)</label>
+    <button class="btn green" onclick="sendSafeZone()">Gửi về Web Giáo viên</button>
+    <button class="btn" onclick="togglePanel('safeZonePanel')">Đóng (T)</button>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/" } }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+
+    const socket = io();
+    let myStudent = null, myStudentKey = '', joined = false;
+    const otherPlayers = {};
+
+    window.joinGame = () => {
+      const name = document.getElementById('inpName').value.trim() || 'HocSinh';
+      const classCode = document.getElementById('inpClass').value.trim() || '11A3-2026';
+      socket.emit('joinClass', { name, classCode });
+      document.getElementById('loginModal').style.display = 'none';
+      document.getElementById('hud').style.display = 'block';
+      document.getElementById('eventBanner').style.display = 'block';
+      document.getElementById('chatBox').style.display = 'block';
+      document.getElementById('controlsBar').style.display = 'block';
+      joined = true;
+    };
+
+    window.togglePanel = (id) => {
+      const el = document.getElementById(id);
+      const show = el.style.display !== 'block';
+      ['questPanel','mailboxPanel','safeZonePanel'].forEach(p => document.getElementById(p).style.display = 'none');
+      el.style.display = show ? 'block' : 'none';
+      if (show && document.pointerLockElement) document.exitPointerLock();
+    };
+
+    window.doQuest = (questId, coinsDelta, repDelta, analyticsKey, msg) => {
+      socket.emit('completeQuest', { questId, coinsDelta, repDelta, analyticsKey });
+      alert(msg);
+    };
+
+    window.sendSafeZone = () => {
+      const text = document.getElementById('safeText').value.trim();
+      if (!text) return;
+      socket.emit('sendSafeZone', { text, anonymous: document.getElementById('safeAnon').checked });
+      document.getElementById('safeText').value = '';
+      alert('Đã gửi tâm sự an toàn về Web Dashboard của Giáo viên!');
+      togglePanel('safeZonePanel');
+    };
+
+    function renderStudentUI() {
+      if (!myStudent) return;
+      document.getElementById('hudTitle').textContent = `${myStudent.name} — Lớp ${myStudent.classCode}`;
+      document.getElementById('hudCoins').innerHTML = `Xu Năng Động: <b>${myStudent.coins} Xu</b> | Uy tín: <b>${myStudent.reputation}</b>`;
+      document.getElementById('mailboxList').innerHTML = (myStudent.mailbox || []).map(l =>
+        `<div class="questItem"><b>${l.from}</b> (${l.time})<br/><p style="margin-top:4px;color:#e2e8f0;">${l.text}</p></div>`
+      ).join('');
+    }
+
+    const EVENT_LABELS = {
+      ARC1_HANG_CAM: '🔥 LIVE EVENT: Arc 1 — Cơn sốt hàng cấm (Bấm Q tham gia!)',
+      ARC2_LUA_DAO: '⚠️ LIVE EVENT: Arc 2 — Bẫy quà tặng lừa đảo (Bấm Q!)',
+      ARC3_BAO_LUC_MANG: '💙 LIVE EVENT: Arc 3 — Tin đồn vô hình & Trạm Dừng Chân (Bấm Q!)'
+    };
+
+    // THREE.JS SCENE
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x7cc4f0);
+    scene.fog = new THREE.FogExp2(0x9bd3ec, 0.0009);
+    const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 2500);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.90;
+    renderer.shadowMap.enabled = true;
+    document.body.appendChild(renderer.domElement);
+
+    const ambient = new THREE.AmbientLight(0xfff5e6, 0.55); scene.add(ambient);
+    const hemi = new THREE.HemisphereLight(0xdbeafe, 0x3b5e2b, 1.15); scene.add(hemi);
+    const sun = new THREE.DirectionalLight(0xfff2d6, 2.2); sun.position.set(140, 190, -110); scene.add(sun);
+
+    // Realistic Cloudy Sky Dome (replaces flat blue background!)
+    function makeCloudySky() {
+      const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 0, 512);
+      grad.addColorStop(0.0, '#2b6cb0');
+      grad.addColorStop(0.45, '#63b3ed');
+      grad.addColorStop(0.75, '#bee3f8');
+      grad.addColorStop(1.0, '#fefcbf');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, 1024, 512);
+      // Soft realistic clouds
+      for (let i = 0; i < 65; i++) {
+        const cx = Math.random() * 1024, cy = 40 + Math.random() * 240;
+        const rx = 30 + Math.random() * 75, ry = 10 + Math.random() * 22;
+        const g = ctx.createRadialGradient(cx, cy, 4, cx, cy, rx);
+        g.addColorStop(0, 'rgba(255,255,255,0.75)');
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+      const dome = new THREE.Mesh(
+        new THREE.SphereGeometry(1400, 32, 16),
+        new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false })
+      );
+      return dome;
+    }
+    const skyDome = makeCloudySky();
+    scene.add(skyDome);
+
+    const nightGroup = new THREE.Group(); nightGroup.visible = false;
+    [0xa855f7, 0x06b6d4, 0xfacc15, 0xd946ef, 0x22d3ee, 0x9333ea].forEach((hex, i) => {
+      const pl = new THREE.PointLight(hex, 800, 70); pl.position.set(15, 10, -(112 + i * 25)); nightGroup.add(pl);
+    });
+    scene.add(nightGroup);
+
+    const loader = new GLTFLoader();
+    const player = new THREE.Group(); player.position.set(15, 0.25, -84); scene.add(player);
+
+    // 2 Drivable Vehicles: VinFast VF3 2026 & Honda Super Cub (with Night Headlights!)
+    const vehicles = [
+      { name: 'VinFast VF3 2026', group: new THREE.Group(), speed: 0, maxSpd: 24, cockpitY: 1.32, isBike: false },
+      { name: 'Honda Super Cub',  group: new THREE.Group(), speed: 0, maxSpd: 18, cockpitY: 1.38, isBike: true }
+    ];
+    vehicles.forEach((v) => {
+      const hl = new THREE.PointLight(0xfff4cc, 0, 28);
+      hl.position.set(0, 0.85, 2.2);
+      v.group.add(hl);
+      v.headlight = hl;
+    });
+    vehicles[0].group.position.set(19, 0.25, -90); vehicles[0].group.rotation.y = Math.PI; scene.add(vehicles[0].group);
+    vehicles[1].group.position.set(11, 0.25, -88); vehicles[1].group.rotation.y = Math.PI; scene.add(vehicles[1].group);
+
+    function normH(obj, h) {
+      const b = new THREE.Box3().setFromObject(obj), sz = new THREE.Vector3(); b.getSize(sz);
+      obj.scale.setScalar(h / Math.max(sz.y, 0.01));
+      const b2 = new THREE.Box3().setFromObject(obj), ctr = new THREE.Vector3(); b2.getCenter(ctr);
+      obj.position.set(-ctr.x, -b2.min.y, -ctr.z);
+    }
+
+    const solidColliders = [];
+    const walkableMeshes = [];
+    const SKIP_COLLIDER = ['ground','road','asphalt','sidewalk','curb','line','dash','zebra','water','river','plaza','walkway','moat','bridge','cau_truong_tien','ramp','plane','grass','terrace','step','pier','gate','door','school','campus','courtyard','track','field','tree','leaf','lamp','sign'];
+    const downRay = new THREE.Raycaster(), downDir = new THREE.Vector3(0, -1, 0);
+
+    function getGroundY(x, z, curY) {
+      if (!walkableMeshes.length) return 0.25;
+      downRay.set(new THREE.Vector3(x, curY + 3.0, z), downDir);
+      downRay.far = 14.0;
+      const hits = downRay.intersectObjects(walkableMeshes, false);
+      return hits.length ? Math.max(0.20, hits[0].point.y) : 0.25;
+    }
+
+    function isBlocked(x, y, z, r) {
+      // River barrier (Sông Hương: Z in [-250, -100]) — ONLY crossable on Cầu Trường Tiền (X in [8, 22])!
+      if (z < -100 && z > -250 && (x < 8 || x > 22)) return true;
+      const tb = new THREE.Box3(new THREE.Vector3(x-r, y+0.4, z-r), new THREE.Vector3(x+r, y+1.6, z+r));
+      for (let i = 0; i < solidColliders.length; i++) if (tb.intersectsBox(solidColliders[i])) return true;
+      return false;
+    }
+
+    loader.load('/assets/Hue_Campus_FullWorld_2026.glb', (g) => {
+      g.scene.traverse(c => {
+        const n = (c.name || '').toLowerCase();
+        if (n.includes('ubnd_tp_hue')) c.rotation.y += Math.PI;
+        if (n.includes('embankment')) c.position.y -= 1.15;
+        if (n.includes('cautruongtien_ramp')) c.position.y -= 0.45;
+        if (c.isMesh) {
+          // QA FIX: Hide tiny stray floating chairs/desks high in the sky!
+          const bb = new THREE.Box3().setFromObject(c), bsz = new THREE.Vector3(); bb.getSize(bsz);
+          if (bb.min.y > 14.0 && Math.max(bsz.x, bsz.y, bsz.z) < 4.5 && !n.includes('flag') && !n.includes('ky_dai') && !n.includes('ngo_mon') && !n.includes('thien_mu')) {
+            c.visible = false;
+            return;
+          }
+          if (c.material) {
+            if (n.includes('asphalt') || n.includes('road') || n.includes('ramp')) {
+              c.material = new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: 0.88 });
+            } else if (n.includes('ground') || n.includes('grass')) {
+              c.material = new THREE.MeshStandardMaterial({ color: 0x3b6327, roughness: 0.94 });
+            } else if (n.includes('parktree_l') || n.includes('canopy') || n.includes('pinec')) {
+              c.material = new THREE.MeshStandardMaterial({ color: 0x275924, roughness: 0.85 });
+            }
+          }
+          if (['ground','road','asphalt','sidewalk','ramp','step','bridge','cau_truong_tien','terrace','plaza','school'].some(k => n.includes(k))) {
+            walkableMeshes.push(c);
+          }
+          if (!SKIP_COLLIDER.some(k => n.includes(k))) {
+            const b = new THREE.Box3().setFromObject(c), sz = new THREE.Vector3(), ctr = new THREE.Vector3();
+            b.getSize(sz); b.getCenter(ctr);
+            if (!(ctr.x > -135 && ctr.x < -5 && ctr.z > -25 && ctr.z < 135) && sz.y >= 2.2 && sz.x < 90 && sz.z < 90 && b.min.y < 2.5) {
+              b.expandByScalar(-0.15);
+              solidColliders.push(b);
+            }
+          }
+        }
+      });
+      scene.add(g.scene);
+    });
+
+    // Load REAL MIXAMO RIGGED + ANIMATED Student GLB (100% original textures + Idle & Walking + Seated Bike Bones!)
+    let mixer = null, idleAction = null, walkAction = null, currentAction = null;
+    const rigBones = {};
+    loader.load('/assets/sketchfab_assets/hoc_sinh_animated.glb', (gltf) => {
+      normH(gltf.scene, 1.65);
+      gltf.scene.traverse((o) => {
+        if (o.isBone) {
+          const bn = o.name.toLowerCase();
+          if (bn.includes('hips')) rigBones.hips = o;
+          if (bn.includes('spine') && !bn.includes('1') && !bn.includes('2')) rigBones.spine = o;
+          if (bn.includes('leftupleg'))  rigBones.lUpLeg = o;
+          if (bn.includes('rightupleg')) rigBones.rUpLeg = o;
+          if (bn.includes('leftleg') && !bn.includes('up'))  rigBones.lLeg = o;
+          if (bn.includes('rightleg') && !bn.includes('up')) rigBones.rLeg = o;
+          if (bn.includes('leftarm') && !bn.includes('fore'))  rigBones.lArm = o;
+          if (bn.includes('rightarm') && !bn.includes('fore')) rigBones.rArm = o;
+          if (bn.includes('leftforearm'))  rigBones.lFore = o;
+          if (bn.includes('rightforearm')) rigBones.rFore = o;
+        }
+      });
+      player.add(gltf.scene);
+      mixer = new THREE.AnimationMixer(gltf.scene);
+      gltf.animations.forEach((clip) => {
+        if (clip.name.toLowerCase().includes('walk')) walkAction = mixer.clipAction(clip);
+        else idleAction = mixer.clipAction(clip);
+      });
+      if (!idleAction && gltf.animations.length > 0) idleAction = mixer.clipAction(gltf.animations[0]);
+      if (idleAction) { idleAction.play(); currentAction = idleAction; }
+    });
+
+    loader.load('/assets/sketchfab_assets/vinfast_vf3_plus_2026.glb', (g) => { normH(g.scene, 1.62); vehicles[0].group.add(g.scene); });
+    loader.load('/assets/sketchfab_assets/honda_super_cub.glb', (g) => { normH(g.scene, 1.15); vehicles[1].group.add(g.scene); });
+
+    // Load ALL 6 Real PBR NPCs directly onto Hue City & School Campus!
+    const npcList = [
+      { name: 'Bác Hai Xích Lô (Cầu Trường Tiền)', file: 'npc_bac_hai_xich_lo.glb', pos: [12, 0.25, -95],  h: 1.68, panel: 'questPanel' },
+      { name: 'Anh Tuấn (UBND TP. Huế)',            file: 'npc_anh_tuan.glb',       pos: [-85, 0.25, -66], h: 1.72, panel: 'questPanel' },
+      { name: 'Mệ Hoa (Chợ Đông Ba)',               file: 'npc_me_hoa.glb',         pos: [82, 0.25, -280], h: 1.58, panel: 'questPanel' },
+      { name: 'Chú Bảo Vệ (Cổng Trường THPT)',      file: 'npc_chu_bao_ve.glb',     pos: [-62, 0.25, 118], h: 1.72, panel: 'questPanel' },
+      { name: 'Cô Hương (GVCN 11A3 — Sân Trường)',  file: 'npc_co_huong.glb',       pos: [-68, 0.25, 60],  h: 1.62, panel: 'mailboxPanel' },
+      { name: 'NPC Bí Ẩn (Arc 1 — Cổng Trường)',    file: 'npc_bi_an_arc1.glb',     pos: [-32, 0.25, 115], h: 1.73, panel: 'questPanel' },
+    ];
+    const markerMat = new THREE.MeshBasicMaterial({ color: 0xffd166 });
+    npcList.forEach((npc) => {
+      const grp = new THREE.Group();
+      grp.position.set(...npc.pos);
+      // Floating golden quest diamond '!' above NPC head
+      const mk = new THREE.Mesh(new THREE.OctahedronGeometry(0.22), markerMat);
+      mk.position.y = npc.h + 0.55;
+      grp.add(mk);
+      npc.group = grp; npc.marker = mk;
+      scene.add(grp);
+      loader.load('/assets/sketchfab_assets/hue_npcs/' + npc.file, (g) => {
+        normH(g.scene, npc.h);
+        grp.add(g.scene);
+      });
+    });
+    let nearNpc = null;
+
+    // 3 Shared Co-op 3D Clues scattered across School & Hue City (friends split up to collect!)
+    const clueList = [
+      { id: 'CLUE_1', name: 'Manh mối #1: Vỏ hộp hàng cấm (Cổng Trường)', pos: [-35, 0.9, 114] },
+      { id: 'CLUE_2', name: 'Manh mối #2: Tin nhắn giao dịch (Cầu Trường Tiền)', pos: [12, 0.9, -92] },
+      { id: 'CLUE_3', name: 'Manh mối #3: Hóa đơn nguồn hàng (Chợ Đông Ba)', pos: [80, 0.9, -276] },
+    ];
+    const clueMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 1.5 });
+    clueList.forEach(cl => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.65, 0.65), clueMat);
+      m.position.set(...cl.pos);
+      scene.add(m);
+      cl.mesh = m;
+    });
+    let foundClues = [], nearClue = null;
+    function syncCluesUI() {
+      document.getElementById('hudClues').innerHTML = `🔍 Manh mối cả lớp: <b>${foundClues.length} / 3</b>${foundClues.length >= 3 ? ' ✅ (Nộp Anh Tuấn!)' : ''}`;
+      clueList.forEach(cl => { if (cl.mesh) cl.mesh.visible = !foundClues.includes(cl.id); });
+    }
+
+    // Multiplayer Other Players (capsule avatar with name)
+    function spawnOtherPlayer(p) {
+      if (otherPlayers[p.id]) return;
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 1.1, 4, 8), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+      body.position.y = 0.85; g.add(body);
+      g.position.set(p.x, p.y, p.z);
+      scene.add(g);
+      otherPlayers[p.id] = g;
+      document.getElementById('onlineCount').textContent = 1 + Object.keys(otherPlayers).length;
+    }
+
+    socket.on('initState', (data) => {
+      myStudent = data.student; myStudentKey = data.studentKey;
+      foundClues = data.foundClues || []; syncCluesUI();
+      document.getElementById('eventBanner').textContent = EVENT_LABELS[data.activeEvent] || data.activeEvent;
+      renderStudentUI();
+      Object.values(data.players).forEach(p => { if (p.id !== socket.id) spawnOtherPlayer(p); });
+    });
+    socket.on('clueFoundBroadcast', ({ finder, clueName, foundClues: fc }) => {
+      foundClues = fc; syncCluesUI();
+      const log = document.getElementById('chatLog');
+      log.innerHTML += `<div style="color:#4ade80;"><b>🔍 [ĐIỀU TRA]:</b> ${finder} vừa tìm thấy ${clueName}! (${fc.length}/3)</div>`;
+      log.scrollTop = log.scrollHeight;
+    });
+    socket.on('studentUpdated', (st) => { myStudent = st; renderStudentUI(); });
+    socket.on('safeZoneSent', ({ isSOS }) => {
+      if (isSOS) alert('🚨 Hệ thống phát hiện tín hiệu khẩn cấp! Tâm sự của bạn đã được ưu tiên gửi tới Chuyên viên tâm lý & Giáo viên. Nếu cần hỗ trợ ngay lập tức, hãy gọi Tổng đài Bảo vệ Trẻ em miễn phí: 111.');
+      else alert('Đã mã hóa AES-256 và gửi tâm sự an toàn về Web Dashboard của Giáo viên!');
+    });
+    socket.on('newDeskLetter', ({ studentKey, letter }) => {
+      if (studentKey === myStudentKey && myStudent) {
+        myStudent.mailbox.unshift(letter); renderStudentUI();
+        alert(`✉️ Có thư mới từ ${letter.from} trong Hộc bàn 3D! (Bấm M để đọc)`);
+      }
+    });
+    socket.on('playerJoined', spawnOtherPlayer);
+    socket.on('playerMoved', (p) => {
+      if (otherPlayers[p.id]) { otherPlayers[p.id].position.set(p.x, p.y, p.z); otherPlayers[p.id].rotation.y = p.ry; }
+    });
+    socket.on('playerLeft', (id) => {
+      if (otherPlayers[id]) { scene.remove(otherPlayers[id]); delete otherPlayers[id]; }
+      document.getElementById('onlineCount').textContent = 1 + Object.keys(otherPlayers).length;
+    });
+    socket.on('chatMessage', ({ name, text }) => {
+      const log = document.getElementById('chatLog');
+      log.innerHTML += `<div><b style="color:#ffd166;">${name}:</b> ${text}</div>`;
+      log.scrollTop = log.scrollHeight;
+    });
+
+    document.getElementById('chatInput').addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Enter' && e.target.value.trim()) {
+        socket.emit('chat', e.target.value.trim());
+        e.target.value = '';
+      }
+    });
+
+    const keys = {};
+    let yaw = 0, pitch = 0.22, activeVehicle = null, isFirstPerson = false, isNight = false, velY = 0;
+
+    addEventListener('keydown', (e) => {
+      if (!joined || document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
+      keys[e.code] = true;
+      if (e.code === 'KeyE') {
+        if (nearClue) socket.emit('collectClue', { clueId: nearClue.id, clueName: nearClue.name });
+        else if (nearNpc) togglePanel(nearNpc.panel);
+      }
+      if (e.code === 'KeyQ') togglePanel('questPanel');
+      if (e.code === 'KeyM') togglePanel('mailboxPanel');
+      if (e.code === 'KeyT') togglePanel('safeZonePanel');
+      if (e.code === 'KeyF') {
+        if (!activeVehicle) {
+          const near = vehicles.find(v => player.position.distanceTo(v.group.position) < 6.0);
+          if (near) { activeVehicle = near; player.visible = near.isBike; }
+        } else {
+          player.position.copy(activeVehicle.group.position).add(new THREE.Vector3(2.2, 0, 0));
+          player.visible = true; activeVehicle.speed = 0; activeVehicle = null;
+        }
+        document.getElementById('modeStat').innerHTML = `Chế độ: <b>${activeVehicle ? 'Lái ' + activeVehicle.name : 'Đi bộ (Góc nhìn thứ 3)'}</b>`;
+      }
+      if (e.code === 'KeyV' && activeVehicle) isFirstPerson = !isFirstPerson;
+      if (e.code === 'KeyN') {
+        isNight = !isNight; nightGroup.visible = isNight; skyDome.visible = !isNight;
+        scene.background.setHex(isNight ? 0x060b18 : 0x7cc4f0);
+        sun.intensity = isNight ? 0.15 : 2.2;
+        vehicles.forEach(v => { if (v.headlight) v.headlight.intensity = isNight ? 180 : 0; });
+      }
+    });
+    addEventListener('keyup', (e) => { keys[e.code] = false; });
+    renderer.domElement.addEventListener('click', () => {
+      if (!joined) return;
+      try { const p = renderer.domElement.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch {}
+    });
+    addEventListener('mousemove', (e) => {
+      if (document.pointerLockElement !== renderer.domElement) return;
+      yaw -= e.movementX * 0.0025;
+      pitch = Math.max(-0.35, Math.min(1.05, pitch + e.movementY * 0.0025));
+    });
+
+    const clock = new THREE.Clock();
+    let syncTimer = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      // Only update Mixamo walk/idle mixer when NOT riding the motorbike (so seated pose isn't overwritten!)
+      if (mixer && !(activeVehicle && activeVehicle.isBike)) mixer.update(dt);
+      if (joined) {
+        if (!activeVehicle) {
+          const spd = keys['ShiftLeft'] ? 10.0 : 4.8;
+          const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+          const rgt = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+          const mv = new THREE.Vector3();
+          if (keys['KeyW']) mv.add(fwd); if (keys['KeyS']) mv.sub(fwd);
+          if (keys['KeyD']) mv.add(rgt); if (keys['KeyA']) mv.sub(rgt);
+          const isMoving = mv.lengthSq() > 0;
+          if (isMoving) {
+            mv.normalize();
+            const nx = player.position.x + mv.x * spd * dt, nz = player.position.z + mv.z * spd * dt;
+            if (!isBlocked(nx, player.position.y, player.position.z, 0.45)) player.position.x = nx;
+            if (!isBlocked(player.position.x, player.position.y, nz, 0.45)) player.position.z = nz;
+            player.rotation.y = Math.atan2(mv.x, mv.z);
+          }
+          // Smooth crossfade between Mixamo Idle & Mixamo Walking!
+          const wantAction = (isMoving && walkAction) ? walkAction : idleAction;
+          if (wantAction && currentAction !== wantAction) {
+            if (currentAction) currentAction.fadeOut(0.18);
+            wantAction.reset().fadeIn(0.18).play();
+            currentAction = wantAction;
+          }
+          const gY = getGroundY(player.position.x, player.position.z, player.position.y);
+          if (keys['Space'] && player.position.y <= gY + 0.12) velY = 6.5;
+          velY -= 18 * dt; player.position.y = Math.max(gY, player.position.y + velY * dt);
+          if (player.position.y <= gY + 0.01) velY = 0;
+          const camPos = player.position.clone().add(new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch)*5.2, 1.8+Math.sin(pitch)*5.2, Math.cos(yaw)*Math.cos(pitch)*5.2));
+          camera.position.lerp(camPos, 0.18); camera.lookAt(player.position.x, player.position.y + 1.35, player.position.z);
+          document.getElementById('speedStat').innerHTML = `Tốc độ: <b>${isMoving ? Math.round(spd * 3.6) : 0} km/h</b> | Online: <b id="onlineCount">${1 + Object.keys(otherPlayers).length}</b>`;
+        } else {
+          const v = activeVehicle;
+          if (keys['KeyW']) v.speed = Math.min(v.maxSpd, v.speed + 18 * dt);
+          else if (keys['KeyS']) v.speed = Math.max(-7, v.speed - 18 * dt);
+          else v.speed *= (1 - 2.2 * dt);
+          if (Math.abs(v.speed) > 0.2) {
+            const d = v.speed >= 0 ? 1 : -1;
+            if (keys['KeyA']) v.group.rotation.y += 1.65 * dt * d;
+            if (keys['KeyD']) v.group.rotation.y -= 1.65 * dt * d;
+          }
+          const fwd = new THREE.Vector3(Math.sin(v.group.rotation.y), 0, Math.cos(v.group.rotation.y));
+          const nextX = v.group.position.x + fwd.x * v.speed * dt;
+          const nextZ = v.group.position.z + fwd.z * v.speed * dt;
+          if (!isBlocked(nextX, v.group.position.y, nextZ, v.isBike ? 0.65 : 1.35)) {
+            v.group.position.x = nextX;
+            v.group.position.z = nextZ;
+            const vgY = getGroundY(nextX, nextZ, v.group.position.y);
+            v.group.position.y = THREE.MathUtils.lerp(v.group.position.y, vgY, 0.35);
+          } else {
+            v.speed = -v.speed * 0.25;
+          }
+          if (v.isBike) {
+            // Exact 7-point Vietnamese motorbike riding posture (Tư thế lái xe chuẩn!)
+            const leanTarget = (keys['KeyA'] ? 0.18 : keys['KeyD'] ? -0.18 : 0) * Math.min(1, Math.abs(v.speed) / 8);
+            v.group.rotation.z = THREE.MathUtils.lerp(v.group.rotation.z, leanTarget, 0.15);
+            player.position.copy(v.group.position).add(new THREE.Vector3(0, 0.14, 0)).addScaledVector(fwd, -0.44);
+            player.rotation.set(0.08, v.group.rotation.y, v.group.rotation.z);
+            if (rigBones.spine)  rigBones.spine.rotation.set(0.18, 0, 0);
+            if (rigBones.lUpLeg) rigBones.lUpLeg.rotation.set(1.25, 0,  0.15);
+            if (rigBones.rUpLeg) rigBones.rUpLeg.rotation.set(1.25, 0, -0.15);
+            if (rigBones.lLeg)   rigBones.lLeg.rotation.set(-1.45, 0, 0);
+            if (rigBones.rLeg)   rigBones.rLeg.rotation.set(-1.45, 0, 0);
+            if (rigBones.lArm)   rigBones.lArm.rotation.set(0.75,  0.45,  1.05);
+            if (rigBones.rArm)   rigBones.rArm.rotation.set(0.75, -0.45, -1.05);
+            if (rigBones.lFore)  rigBones.lFore.rotation.set(0.25, 0, 0);
+            if (rigBones.rFore)  rigBones.rFore.rotation.set(0.25, 0, 0);
+          }
+          if (isFirstPerson) {
+            const cp = v.group.position.clone().add(new THREE.Vector3(0, v.cockpitY, 0));
+            camera.position.copy(cp); camera.lookAt(cp.clone().addScaledVector(fwd, 20));
+          } else {
+            camera.position.lerp(v.group.position.clone().addScaledVector(fwd, -6.8).add(new THREE.Vector3(0, 2.8, 0)), 0.12);
+            camera.lookAt(v.group.position.x, v.group.position.y + 1.0, v.group.position.z);
+          }
+          document.getElementById('speedStat').innerHTML = `Tốc độ: <b>${Math.abs(Math.round(v.speed * 3.6))} km/h</b> | Online: <b id="onlineCount">${1 + Object.keys(otherPlayers).length}</b>`;
+        }
+        // Animate NPCs (subtle alive breathing + auto-face player when nearby!) & detect nearest NPC for [E]
+        nearNpc = null;
+        const myPos = activeVehicle ? activeVehicle.group.position : player.position;
+        const nowT = performance.now() * 0.002;
+        npcList.forEach((n, idx) => {
+          if (n.marker) n.marker.rotation.y += dt * 2.2;
+          if (n.group) {
+            n.group.scale.y = 1.0 + Math.sin(nowT + idx) * 0.012; // subtle breathing
+            const d = myPos.distanceTo(n.group.position);
+            if (d < 8.0) {
+              const targetYaw = Math.atan2(myPos.x - n.group.position.x, myPos.z - n.group.position.z);
+              n.group.rotation.y = THREE.MathUtils.lerp(n.group.rotation.y, targetYaw, 0.08);
+            }
+            if (d < 4.5) nearNpc = n;
+          }
+        });
+        nearClue = null;
+        clueList.forEach(cl => {
+          if (cl.mesh && cl.mesh.visible) {
+            cl.mesh.rotation.y += dt * 2.5;
+            if (myPos.distanceTo(cl.mesh.position) < 4.5) nearClue = cl;
+          }
+        });
+        const hint = document.getElementById('interactHint');
+        if (nearClue) { hint.style.display = 'block'; hint.textContent = `Bấm [E] để thu thập ${nearClue.name} (+80 Xu)`; }
+        else if (nearNpc) { hint.style.display = 'block'; hint.textContent = `Bấm [E] để nói chuyện với ${nearNpc.name}`; }
+        else { hint.style.display = 'none'; }
+
+        syncTimer += dt;
+        if (syncTimer > 0.08) {
+          syncTimer = 0;
+          const p = activeVehicle ? activeVehicle.group.position : player.position;
+          const ry = activeVehicle ? activeVehicle.group.rotation.y : player.rotation.y;
+          socket.emit('move', { x: p.x, y: p.y, z: p.z, ry, mode: activeVehicle ? 'car' : 'walk' });
+        }
+      }
+      renderer.render(scene, camera);
+    }
+    // [HOTFIX BUG-02] Demo Mode: Tua nhanh +48h kích hoạt hệ quả trễ tức thì trước BGK
+    socket.on('demoFastForward48h', (d) => {
+      document.body.style.filter = 'blur(2.5px) contrast(1.15)';
+      setTimeout(() => { document.body.style.filter = ''; }, 3500);
+      addChat('⏩ DEMO +48H', d.message || '48h sau: Hệ quả trễ đã kích hoạt! Kiểm tra sức khỏe tại Phòng Y tế.', '#ff5555');
+    });
+
+    animate();
+  </script>
+</body>
+</html>
