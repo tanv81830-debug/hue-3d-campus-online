@@ -30,7 +30,8 @@ const BAD_WORDS = ['đm', 'vcl', 'cc', 'ngu', 'chó'];
 
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
-// Serve 3D assets directly from parent campus_3d_khkt folder
+// Serve bundled 3D assets (Render Cloud) + fallback to parent campus_3d_khkt (Local PC)
+app.use('/assets', express.static(path.join(__dirname, 'public', 'assets')));
 app.use('/assets', express.static(path.resolve(__dirname, '..')));
 
 // Persistent JSON Database for KHKT Demo
