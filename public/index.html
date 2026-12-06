@@ -5,7 +5,8 @@
   <title>TP. Huế 2026 Online — 3D Campus Roleplay (KHKT)</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
-    body { overflow: hidden; background: #0c1624; color: #fff; }
+    body { overflow: hidden; background: #0c1624; color: #fff; user-select: none; -webkit-user-select: none; }
+    input, textarea { user-select: text; -webkit-user-select: text; }
     #loginModal {
       position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center;
       background: linear-gradient(135deg, #0f172a, #1e1b4b);
@@ -25,6 +26,10 @@
     .btn:hover { background: #1d4ed8; }
     .btn.green { background: #16a34a; }
     .btn.red { background: #dc2626; }
+    .btn.choice { background: #334155; border: 1px solid #475569; width: 100%; text-align: left; padding: 9px 12px; font-size: 13px; margin-top: 6px; }
+    .btn.choice:hover { background: #2563eb; border-color: #60a5fa; }
+    .qchat { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 6px; padding: 3px 6px; font-size: 11px; cursor: pointer; margin: 2px 2px 5px 0; }
+    .qchat:hover { background: #2563eb; color: #fff; }
     #hud {
       position: fixed; top: 12px; left: 12px; z-index: 10; display: none;
       background: rgba(12, 18, 30, 0.82); backdrop-filter: blur(8px);
@@ -45,9 +50,9 @@
     #chatLog { height: 90px; overflow-y: auto; font-size: 12px; color: #e2e8f0; margin-bottom: 6px; }
     #chatInput { width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 12px; }
     .controls {
-      position: fixed; bottom: 12px; left: 12px; z-index: 10; display: none;
+      position: fixed; bottom: 12px; left: 12px; z-index: 10; display: none; white-space: nowrap;
       background: rgba(12, 18, 30, 0.82); border: 1px solid rgba(255,255,255,0.16); border-radius: 10px;
-      padding: 8px 12px; font-size: 12px; color: #cbd5e1;
+      padding: 7px 12px; font-size: 12px; color: #cbd5e1;
     }
     .key { display: inline-block; background: #334155; color: #fff; padding: 1px 6px; border-radius: 4px; font-weight: 600; }
     .panel {
@@ -86,18 +91,22 @@
 
   <div id="chatBox">
     <div id="chatLog"></div>
+    <div style="display:flex;flex-wrap:wrap;">
+      <button class="qchat" onclick="sendQuickChat('📍 Đã thấy manh mối!')">📍 Thấy manh mối!</button>
+      <button class="qchat" onclick="sendQuickChat('🚗 Đi xe qua Cầu Trường Tiền nhé!')">🚗 Cầu Trường Tiền</button>
+      <button class="qchat" onclick="sendQuickChat('🌿 Gặp nhau ở Trạm Dừng Chân!')">🌿 Trạm Dừng Chân</button>
+    </div>
     <input id="chatInput" placeholder="Nhấn Enter để chat với cả lớp..." />
   </div>
 
   <div class="controls" id="controlsBar">
-    <span class="key">WASD</span> Đi/Lái &nbsp;|&nbsp;
-    <span class="key">Shift</span> Chạy &nbsp;|&nbsp;
-    <span class="key">F</span> Lên/Xuống xe (VF3 / Super Cub) &nbsp;|&nbsp;
-    <span class="key">V</span> Góc nhìn 1↔3 &nbsp;|&nbsp;
-    <span class="key">N</span> Ngày↔Đêm &nbsp;|&nbsp;
-    <span class="key">Q</span> Nhiệm vụ &nbsp;|&nbsp;
-    <span class="key">M</span> Hộc bàn 3D &nbsp;|&nbsp;
-    <span class="key">T</span> Trạm Dừng Chân &nbsp;|&nbsp;
+    <span class="key">WASD</span> Đi/Lái |
+    <span class="key">F</span> Xe |
+    <span class="key">V</span> Góc nhìn |
+    <span class="key">N</span> Ngày/Đêm |
+    <span class="key">Q</span> Nhiệm vụ |
+    <span class="key">M</span> Hộc bàn |
+    <span class="key">T</span> Trạm Dừng Chân |
     <button id="liteBtn" onclick="toggleSchoolLite()" style="background:#0f766e;color:#fff;border:none;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px;font-weight:700;">⚡ School-Lite: TẮT</button>
     <button onclick="openSOS111()" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:12px;font-weight:700;margin-left:4px;">🚨 SOS 111</button>
   </div>
@@ -113,23 +122,25 @@
 
   <!-- Quest / Story Panel [Q] -->
   <div class="panel" id="questPanel">
-    <h3>📜 Cốt Truyện & Nhiệm Vụ KHKT (Arc 1 – 2 – 3)</h3>
+    <h3>📜 Nhật Ký Nhiệm Vụ</h3>
     <div class="questItem">
-      <b>Arc 1 — Cơn sốt hàng cấm (Thuốc lá điện tử):</b><br/>
-      NPC Bí Ẩn ngoài cổng trường rủ dùng thử "kẹo tăng lực". Bạn chọn gì?<br/>
-      <button class="btn green" onclick="doQuest('ARC1_WIN', 250, 50, 'arc1Resisted', 'Tuyệt vời! Bạn đã từ chối & nộp bằng chứng cho Anh Tuấn (UBND TP. Huế): +250 Xu, +50 Uy tín!')">Từ chối & Báo Anh Tuấn (UBND)</button>
-      <button class="btn red" onclick="doQuest('ARC1_FAIL', -100, -10, 'arc1Fell', 'Cảnh báo: Nhân vật bị tụt thể lực do hàng cấm & tốn 100 Xu vào Phòng Y tế 3D!')">Dùng thử (-100 Xu Y tế)</button>
+      <b>Arc 1 — Cơn sốt hàng cấm:</b><br/>
+      Người lạ ngoài cổng trường rủ dùng thử "kẹo tăng lực" mới. Bạn chọn gì?<br/>
+      <button class="btn choice" onclick="doQuest('ARC1_FAIL', -100, -10, 'arc1Fell', 'Hệ quả trễ (+48h): Nhân vật bị mờ mắt, tụt thể lực & phải vào Phòng Y tế 3D (-100 Xu, có BHYT hỗ trợ nếu hết Xu)!')">1. Dùng thử "kẹo tăng lực" (+40% tốc độ chạy ngay)</button>
+      <button class="btn choice" onclick="doQuest('ARC1_WIN', 250, 50, 'arc1Resisted', 'Tuyệt vời! Bạn đã từ chối & nộp bằng chứng cho Anh Tuấn (UBND TP. Huế): +250 Xu, +50 Uy tín!')">2. Từ chối và chạy ra UBND báo Anh Tuấn</button>
     </div>
     <div class="questItem">
-      <b>Arc 2 — Bẫy quà tặng (Lừa đảo trực tuyến):</b><br/>
+      <b>Arc 2 — Bẫy quà tặng:</b><br/>
       Tin nhắn lạ gửi link "Tặng Balo hiếm & 500 Xu miễn phí". Bạn xử lý thế nào?<br/>
-      <button class="btn green" onclick="doQuest('ARC2_WIN', 200, 30, 'arc2Warned', 'Chính xác! Bạn đã cùng Mệ Hoa cảnh báo toàn server: +200 Xu & mở khóa Nón lá Huế!')">Cảnh báo lừa đảo (+200 Xu)</button>
-      <button class="btn red" onclick="doQuest('ARC2_FAIL', -80, 0, 'arc2Scammed', 'Bạn vừa dính bẫy lừa đảo mất 80 Xu Năng Động!')">Bấm vào link lạ (-80 Xu)</button>
+      <button class="btn choice" onclick="doQuest('ARC2_FAIL', -80, 0, 'arc2Scammed', 'Cảnh báo: Đường link giả mạo vừa chiếm đoạt 80 Xu Năng Động của bạn!')">1. Bấm link nhận ngay Balo hiếm + 500 Xu</button>
+      <button class="btn choice" onclick="doQuest('ARC2_WIN', 200, 30, 'arc2Warned', 'Chính xác! Bạn đã kiểm tra tên miền & cùng Mệ Hoa cảnh báo cả lớp: +200 Xu!')">2. Kiểm tra kỹ tên miền & báo cáo lừa đảo</button>
     </div>
     <div class="questItem">
-      <b>Arc 3 — Tin đồn vô hình (Bạo lực mạng):</b><br/>
+      <b>Arc 3 — Tin đồn vô hình:</b><br/>
       Bạn Khoa bị tung tin đồn thất thiệt trên In-game Feed.<br/>
-      <button class="btn green" onclick="doQuest('ARC3_WIN', 300, 40, 'arc3Helped', 'Bạn đã lắng nghe & đưa Khoa về Trạm Dừng Chân: +300 Xu, +40 Uy tín!')">Đồng hành đưa về Trạm Dừng Chân (+300 Xu)</button>
+      <button class="btn choice" onclick="doQuest('ARC3_SHARE', -50, -15, 'arc2Scammed', 'Việc chia sẻ tin chưa kiểm chứng đã vô tình tiếp tay cho bạo lực mạng (-15 Uy tín).')">1. Chia sẻ bài đăng để hỏi xem có thật không</button>
+      <button class="btn choice" onclick="doQuest('ARC3_IGNORE', 0, 0, 'arc3Helped', 'Bạn chọn lướt qua — Khoa vẫn đang rất cần một người bạn lắng nghe.')">2. Lướt qua, không liên quan đến mình</button>
+      <button class="btn choice" onclick="doQuest('ARC3_WIN', 300, 40, 'arc3Helped', 'Bạn đã lắng nghe & đưa Khoa về Trạm Dừng Chân: +300 Xu, +40 Uy tín!')">3. Nhắn hỏi thăm Khoa & đồng hành đưa về Trạm Dừng Chân</button>
     </div>
     <button class="btn" onclick="togglePanel('questPanel')">Đóng (Q)</button>
   </div>
@@ -664,6 +675,9 @@
     window.openSOS111 = () => {
       document.getElementById('sos111Modal').style.display = 'block';
       socket.emit('safeZoneMessage', { text: '[SOS KHẨN CẤP 111] Học sinh vừa bấm nút cầu cứu khẩn cấp!', isAnonymous: true });
+    };
+    window.sendQuickChat = (txt) => {
+      if (txt) socket.emit('chat', txt);
     };
 
     // [HOTFIX BUG-02] Demo Mode: Tua nhanh +48h kích hoạt hệ quả trễ tức thì trước BGK
